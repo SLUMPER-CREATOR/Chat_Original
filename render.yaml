@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: django-chat-app
+    env: python
+    buildCommand: "./chat_site/render_build.sh"
+    startCommand: "./chat_site/render_start.sh"
+    plan: free
+    envVars:
+      - key: DEBUG
+        value: False
+      - key: SECRET_KEY
+        generateValue: true
+      - key: WEB_CONCURRENCY
+        value: 4
+    autoDeploy: false
+
+  - type: pserv
+    name: django-chat-db
+    env: postgres
+    plan: free
+    ipAllowList: []

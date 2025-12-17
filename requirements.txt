@@ -1,0 +1,58 @@
+# Основные библиотеки Django чата
+
+# Django Framework
+Django==5.1.4
+
+# WebSocket поддержка
+channels==4.3.2
+daphne==4.2.1
+
+# Работа с изображениями
+Pillow==12.0.0
+
+# База данных для продакшена
+psycopg2-binary==2.9.9
+dj-database-url==2.1.0
+
+# Статические файлы для продакшена
+whitenoise==6.6.0
+
+# Переменные окружения
+python-decouple==3.8
+
+# Redis для WebSocket в продакшене (опционально)
+channels-redis==4.2.0
+redis==5.0.1
+
+# ASGI и WebSocket зависимости
+asgiref==3.11.0
+autobahn==25.12.2
+Twisted==25.5.0
+
+# Дополнительные зависимости
+attrs==25.4.0
+Automat==25.4.16
+cbor2==5.7.1
+cffi==2.0.0
+constantly==23.10.4
+cryptography==46.0.3
+hyperlink==21.0.0
+idna==3.11
+Incremental==24.11.0
+msgpack==1.1.2
+packaging==25.0
+py-ubjson==0.16.1
+pyasn1==0.6.1
+pyasn1-modules==0.4.2
+pycparser==2.23
+pyOpenSSL==25.3.0
+service-identity==24.2.0
+sqlparse==0.5.4
+txaio==25.12.2
+typing-extensions==4.15.0
+tzdata==2025.2
+ujson==5.11.0
+zope.interface==8.1.1
+
+# Gunicorn для продакшена
+gunicorn==21.2.0

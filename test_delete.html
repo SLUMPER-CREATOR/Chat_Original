@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест удаления сообщений</title>
+    <meta name="csrf-token" content="test-token">
+</head>
+<body>
+    <h1>Тест функции удаления</h1>
+    
+    <form style="display: none;">
+        <input type="hidden" name="csrfmiddlewaretoken" value="test-csrf-token">
+    </form>
+    
+    <button onclick="testCSRF()">Проверить получение CSRF токена</button>
+    <button onclick="testDelete()">Тест удаления (ID: 1)</button>
+    
+    <div id="result"></div>
+
+    <script>
+        // Функция получения CSRF токена (копия из наших шаблонов)
+        function getCSRFToken() {
+            // Сначала пробуем получить из мета-тега
+            const metaToken = document.querySelector('meta[name="csrf-token"]');
+            if (metaToken) {
+                return metaToken.getAttribute('content');
+            }
+            
+            // Пробуем получить из скрытой формы
+            const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+            if (csrfInput) {
+                return csrfInput.value;
+            }
+            
+            // Если нет, пробуем из cookies
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, 'csrftoken'.length + 1) === ('csrftoken' + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring('csrftoken'.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function testCSRF() {
+            const token = getCSRFToken();
+            document.getElementById('result').innerHTML = `
+                <p>CSRF токен: ${token || 'НЕ НАЙДЕН'}</p>
+                <p>Мета-тег: ${document.querySelector('meta[name="csrf-token"]') ? 'найден' : 'не найден'}</p>
+                <p>Форма: ${document.querySelector('[name=csrfmiddlewaretoken]') ? 'найдена' : 'не найдена'}</p>
+                <p>Cookies: ${document.cookie}</p>
+            `;
+        }
+
+        async function testDelete() {
+            const token = getCSRFToken();
+            
+            if (!token) {
+                document.getElementById('result').innerHTML = '<p style="color: red;">Ошибка: CSRF токен не найден</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch('/delete-message/1/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': token,
+                        'Content-Type': 'application/json',
+                    },
+                });
+
+                const data = await response.json();
+                
+                document.getElementById('result').innerHTML = `
+                    <p>Статус: ${response.status}</p>
+                    <p>Ответ: ${JSON.stringify(data, null, 2)}</p>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `<p style="color: red;">Ошибка: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
